@@ -57,3 +57,10 @@ def test_refuses_broken_yaml_naming_the_file(tmp_path: Path) -> None:
     path.write_text("skills: {coroutines\n", encoding="utf-8")
     with pytest.raises(Exception, match=r"kotlin\.yaml"):
         StrictCategory(FakeCategory("kotlin", {}), path).document()
+
+
+def test_refuses_file_that_is_not_utf8_naming_the_file(tmp_path: Path) -> None:
+    path = tmp_path / "haskell.yaml"
+    path.write_bytes(b"name: Monade\xe9\xff\n")
+    with pytest.raises(Exception, match=r"haskell\.yaml"):
+        StrictCategory(FakeCategory("haskell", {}), path).document()
