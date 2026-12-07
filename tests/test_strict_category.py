@@ -68,3 +68,13 @@ def test_refuses_file_that_is_not_utf8_naming_the_file(tmp_path: Path) -> None:
     path.write_bytes(b"name: Monade\xe9\xff\n")
     with pytest.raises(Exception, match=r"haskell\.yaml"):
         StrictCategory(FakeCategory("haskell", {}), path).document()
+
+
+def test_refuses_alias_that_contains_itself_naming_the_file(tmp_path: Path) -> None:
+    path = tmp_path / "scala.yaml"
+    path.write_text(
+        "skills:\n  implicits:\n    aliases: &given [Ouroboros, *given]\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(Exception, match=r"scala\.yaml"):
+        StrictCategory(FakeCategory("scala", {}), path).document()
