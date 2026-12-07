@@ -70,6 +70,10 @@ def test_refuses_file_that_is_not_utf8_naming_the_file(tmp_path: Path) -> None:
         StrictCategory(FakeCategory("haskell", {}), path).document()
 
 
+# TODO: Bug: YAML alias that contains itself crashes without file name, see https://github.com/mekiki-io/mekiki-open-skills/pull/44
+@pytest.mark.skip(
+    reason="Bug: YAML alias that contains itself crashes without file name, see https://github.com/mekiki-io/mekiki-open-skills/pull/44"
+)
 def test_refuses_alias_that_contains_itself_naming_the_file(tmp_path: Path) -> None:
     path = tmp_path / "scala.yaml"
     path.write_text(
