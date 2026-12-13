@@ -17,5 +17,5 @@ class YamlCategory(Category):
     def document(self) -> Any:
         try:
             return yaml.safe_load(self._path.read_text(encoding="utf-8"))
-        except yaml.YAMLError as error:
+        except (UnicodeDecodeError, yaml.YAMLError) as error:
             raise Exception(f"{self._path.name}: {error}") from error

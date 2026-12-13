@@ -19,7 +19,7 @@ class StrictCategory(Category):
     def document(self) -> Any:
         try:
             self._verify(yaml.compose(self._path.read_text(encoding="utf-8")))
-        except yaml.YAMLError as error:
+        except (UnicodeDecodeError, yaml.YAMLError) as error:
             raise Exception(f"{self._path.name}: {error}") from error
         return self._origin.document()
 

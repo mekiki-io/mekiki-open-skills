@@ -29,3 +29,14 @@ def test_refuses_broken_yaml_naming_the_file(tmp_path: Path) -> None:
     path.write_text("name: [Ruby\n", encoding="utf-8")
     with pytest.raises(Exception, match=r"ruby\.yaml"):
         YamlCategory(path).document()
+
+
+def test_names_the_file_when_text_is_not_utf8(tmp_path: Path) -> None:
+    path = tmp_path / "lua.yaml"
+    path.write_bytes(b"name: Lua \xf0\x9f")
+    with pytest.raises(
+        Exception,
+        match=r"^lua\.yaml: ",
+        check=lambda error: isinstance(error.__cause__, UnicodeDecodeError),
+    ):
+        YamlCategory(path).document()
