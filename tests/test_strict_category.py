@@ -70,10 +70,6 @@ def test_refuses_file_that_is_not_utf8_naming_the_file(tmp_path: Path) -> None:
         StrictCategory(FakeCategory("haskell", {}), path).document()
 
 
-# TODO: Bug: YAML alias that contains itself crashes without file name, see https://github.com/mekiki-io/mekiki-open-skills/pull/44
-@pytest.mark.skip(
-    reason="Bug: YAML alias that contains itself crashes without file name, see https://github.com/mekiki-io/mekiki-open-skills/pull/44"
-)
 def test_refuses_alias_that_contains_itself_naming_the_file(tmp_path: Path) -> None:
     path = tmp_path / "scala.yaml"
     path.write_text(
@@ -82,3 +78,25 @@ def test_refuses_alias_that_contains_itself_naming_the_file(tmp_path: Path) -> N
     )
     with pytest.raises(Exception, match=r"scala\.yaml"):
         StrictCategory(FakeCategory("scala", {}), path).document()
+
+
+def test_reports_the_anchor_line_for_an_indirect_cycle(tmp_path: Path) -> None:
+    path = tmp_path / "lua.yaml"
+    path.write_text(
+        "skills:\n  tables: &table\n    aliases: [*table]\n", encoding="utf-8"
+    )
+    with pytest.raises(Exception, match=r"lua\.yaml: line 2: alias refers to itself"):
+        StrictCategory(FakeCategory("lua", {}), path).document()
+
+
+def test_accepts_an_alias_shared_by_sibling_skills(tmp_path: Path) -> None:
+    path = tmp_path / "julia.yaml"
+    path.write_text(
+        "skills:\n  matrix: &shared {name: Matrix}\n  array: *shared\n",
+        encoding="utf-8",
+    )
+    assert_that(
+        StrictCategory(FakeCategory("julia", {"name": "Julia"}), path).document(),
+        equal_to({"name": "Julia"}),
+        "a shared alias must leave the origin document available",
+    )
